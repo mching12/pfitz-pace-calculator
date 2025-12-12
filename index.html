@@ -405,6 +405,26 @@
               </div>
             </div>
 
+            <div
+              class="grid"
+              style="
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+                margin-top: 6px;
+              "
+            >
+              <div>
+                <label>Max HR (bpm)</label>
+                <input id="frrMaxHR" type="number" inputmode="numeric" placeholder="—" />
+              </div>
+
+              <div>
+                <label>Resting HR (bpm)</label>
+                <input id="frrRestHR" type="number" inputmode="numeric" placeholder="—" />
+              </div>
+            </div>
+
+
             <div class="btn-row">
               <button class="btn" id="calcB">Calculate</button>
             </div>
@@ -458,6 +478,22 @@
               <tbody id="frrPaces"></tbody>
             </table>
           </div>
+          <div class="card span12">
+            <h2>Heart Rate Zones (FRR)</h2>
+            <table id="frrHrTable">
+              <thead>
+                <tr>
+                  <th>Zone</th>
+                  <th>% Max HR</th>
+                  <th>BPM (Max)</th>
+                  <th>% HRR</th>
+                  <th>BPM (HRR)</th>
+                </tr>
+              </thead>
+              <tbody id="frrHrRows"></tbody>
+            </table>
+          </div>
+
         </div>
 
         <footer>
@@ -741,6 +777,7 @@
         }
 
         calcHRZones();
+        calcFRRHRZones();
       }
 
       // ----------------------------
@@ -790,6 +827,74 @@
           pctHRRRange: [0.0, 0.66],
         },
       ];
+
+      // ----------------------------
+      // Heart Rate Zones (FRR) — per your ranges
+      // ----------------------------
+      const FRR_HR_ZONES = [
+        {
+          name: "Recovery",
+          pctMax: "<76%",
+          pctMaxRange: [0.0, 0.76],
+          pctHRR: "<70%",
+          pctHRRRange: [0.0, 0.70],
+        },
+        {
+          name: "General Aerobic",
+          pctMax: "70–81%",
+          pctMaxRange: [0.70, 0.81],
+          pctHRR: "62–75%",
+          pctHRRRange: [0.62, 0.75],
+        },
+        {
+          name: "Long/Medium-Long Run",
+          pctMax: "74–84%",
+          pctMaxRange: [0.74, 0.84],
+          pctHRR: "65–78%",
+          pctHRRRange: [0.65, 0.78],
+        },
+        {
+          name: "Lactate Threshold (LT2)",
+          pctMax: "80–91%",
+          pctMaxRange: [0.80, 0.91],
+          pctHRR: "75–88%",
+          pctHRRRange: [0.75, 0.88],
+        },
+        {
+          name: "VO₂max",
+          pctMax: "94–98%",
+          pctMaxRange: [0.94, 0.98],
+          pctHRR: "92–97%",
+          pctHRRRange: [0.92, 0.97],
+        },
+      ];
+
+      function calcFRRHRZones() {
+        const max = parseInt((($("#frrMaxHR") || {}).value || "").trim(), 10);
+        const rest = parseInt((($("#frrRestHR") || {}).value || "").trim(), 10);
+
+        const body = document.getElementById("frrHrRows");
+        if (!body) return;
+        body.innerHTML = "";
+
+        FRR_HR_ZONES.forEach((z) => {
+          body.insertAdjacentHTML(
+            "beforeend",
+            `<tr>
+              <td>${z.name}</td>
+              <td class="mono">${z.pctMax}</td>
+              <td class="mono">${bpmRangeFromMax(max, z.pctMaxRange)}</td>
+              <td class="mono">${z.pctHRR}</td>
+              <td class="mono">${bpmRangeFromHRR(
+                max,
+                rest,
+                z.pctHRRRange
+              )}</td>
+            </tr>`
+          );
+        });
+      }
+
 
       function bpmRangeFromMax(maxHR, r) {
         if (!maxHR) return "—";
@@ -998,6 +1103,7 @@
           });
           $("#frrEq").innerHTML = "";
           $("#frrPaces").innerHTML = "";
+          calcFRRHRZones();
           return;
         }
 
@@ -1136,14 +1242,20 @@
           });
         });
 
-        ["frrTime"].forEach((id) => {
+        ["frrTime", "frrMaxHR", "frrRestHR"].forEach((id) => {
           const el = document.getElementById(id);
           el.addEventListener("keydown", (e) => {
             if (e.key === "Enter") calcFRR();
           });
-        });
+        
+          // Update HR zones live when HR fields change
+          el.addEventListener("input", () => {
+            calcFRRHRZones();
+          });
+});
 
         calcHRZones();
+        calcFRRHRZones();
       }
 
       wire();
