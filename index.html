@@ -220,15 +220,8 @@
     </header>
 
     <div class="wrap">
-      <div class="tabs">
-        <button class="tab active" data-tab="marathon">Marathon</button>
-        <button class="tab" data-tab="frr">Faster Road Running (5K–HM)</button>
-      </div>
 
-      <!-- Marathon -->
-      <section id="marathon" class="panel active">
-        <div class="grid">
-          <div class="card span6">
+        <div class="card span6">
             <h2>Previous race performance</h2>
 
             <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 10px">
@@ -282,8 +275,8 @@
               <button class="btn" id="calcA">Calculate</button>
             </div>
           </div>
-
-          <div class="card span6">
+<div style="height:20px"></div>
+<div class="card span6">
             <h2>Race Summary</h2>
             <table>
               <tbody>
@@ -302,6 +295,19 @@
               </tbody>
             </table>
           </div>
+<div style="height:20px"></div>
+
+
+<div style="height:28px"></div>
+<div class="tabs">
+        <button class="tab active" data-tab="marathon">Marathon</button>
+        <button class="tab" data-tab="frr">Faster Road Running (5K–HM)</button>
+      </div>
+
+      <!-- Marathon -->
+      <section id="marathon" class="panel active">
+        <div class="grid">
+          
 
           <div class="card span6">
             <h2>Goal Marathon</h2>
@@ -376,79 +382,7 @@
       <!-- FRR -->
       <section id="frr" class="panel">
         <div class="grid">
-          <div class="card span6">
-            <h2>Previous race performance</h2>
-
-            <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 10px">
-              <div>
-                <label>Distance</label>
-                <select id="frrDist">
-                  <option>5K</option>
-                  <option selected>10K</option>
-                  <option>15K</option>
-                  <option>Half Marathon</option>
-                </select>
-              </div>
-
-              <div>
-                <label>Race time</label>
-                <input
-                  id="frrTime"
-                  type="text"
-                  inputmode="text"
-                  autocomplete="off"
-                  autocorrect="off"
-                  autocapitalize="off"
-                  spellcheck="false"
-                />
-                <small class="err" id="frrTime_err"></small>
-              </div>
-            </div>
-
-            <div
-              class="grid"
-              style="
-                grid-template-columns: 1fr 1fr;
-                gap: 10px;
-                margin-top: 6px;
-              "
-            >
-              <div>
-                <label>Max HR (bpm)</label>
-                <input id="frrMaxHR" type="number" inputmode="numeric" placeholder="—" />
-              </div>
-
-              <div>
-                <label>Resting HR (bpm)</label>
-                <input id="frrRestHR" type="number" inputmode="numeric" placeholder="—" />
-              </div>
-            </div>
-
-
-            <div class="btn-row">
-              <button class="btn" id="calcB">Calculate</button>
-            </div>
-          </div>
-
-          <div class="card span6">
-            <h2>Race Summary</h2>
-            <table>
-              <tbody>
-                <tr>
-                  <th>Distance</th>
-                  <td id="frrSumDist">—</td>
-                </tr>
-                <tr>
-                  <th>Time</th>
-                  <td class="mono" id="frrSumTime">—</td>
-                </tr>
-                <tr>
-                  <th>Pace (mi / km)</th>
-                  <td class="mono" id="frrSumPace">—</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          
 
           <div class="card span6">
             <h2>Equivalent Race Times (FRR)</h2>
@@ -870,8 +804,8 @@
       ];
 
       function calcFRRHRZones() {
-        const max = parseInt((($("#frrMaxHR") || {}).value || "").trim(), 10);
-        const rest = parseInt((($("#frrRestHR") || {}).value || "").trim(), 10);
+        const max = parseInt((($("#maxHR") || {}).value || "").trim(), 10);
+        const rest = parseInt((($("#restHR") || {}).value || "").trim(), 10);
 
         const body = document.getElementById("frrHrRows");
         if (!body) return;
@@ -1094,11 +1028,11 @@
       }
 
       function calcFRR() {
-        const dist = $("#frrDist").value;
-        const t = parseTimeValue($("#frrTime").value, "frrTime");
+        const dist = $("#mDist").value;
+        const t = parseTimeValue($("#mTime").value, "mTime");
 
         if (!t) {
-          ["frrSumDist", "frrSumTime", "frrSumPace"].forEach((id) => {
+          ["sumDist", "sumTime", "sumPace"].forEach((id) => {
             $("#" + id).textContent = "—";
           });
           $("#frrEq").innerHTML = "";
@@ -1107,11 +1041,11 @@
           return;
         }
 
-        $("#frrSumDist").textContent = dist;
-        $("#frrSumTime").textContent = fmtHMS(t);
+        $("#sumDist").textContent = dist;
+        $("#sumTime").textContent = fmtHMS(t);
 
         const pp = paceFromTime(DISTS[dist], t);
-        $("#frrSumPace").textContent = `${pp.mi} / ${pp.km}`;
+        $("#sumPace").textContent = `${pp.mi} / ${pp.km}`;
 
         let t10 = t;
         if (dist === "5K") t10 = t / 0.4808;
@@ -1229,6 +1163,10 @@
 
             btn.classList.add("active");
             document.getElementById(btn.dataset.tab).classList.add("active");
+            calcMarathon();
+            calcFRR();
+            calcHRZones();
+            calcFRRHRZones();
           });
         });
 
